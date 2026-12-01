@@ -1,5 +1,8 @@
 # VARDR
 
+[![CI](https://github.com/veliwrld/ai-soc/actions/workflows/ci.yml/badge.svg)](https://github.com/veliwrld/ai-soc/actions/workflows/ci.yml)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+
 **An AI-assisted SOC for a home lab.** *Vörðr* is Old Norse for a guardian spirit that watches over a home and its people.
 
 A local, zero-cost security operations pipeline: **Wazuh SIEM → Python → local LLM analyst → deterministic decision engine → human approval → (dry-run) response**, with a hardened web console for the analyst.
@@ -190,3 +193,14 @@ Recorded with context and trade-offs in [docs/decisions.md](docs/decisions.md):
 - **Rule overfitting:** the engine's eval score uses cases seen while writing the rules. A held-out set is still to do.
 - **AI accuracy:** a 3B model on CPU: useful for summaries, not for severity decisions.
 - **GeoIP is country-level and approximate:** VPN, Tor, cloud and anycast addresses show the network's location.
+
+## License
+
+VARDR is licensed under the **GNU Affero General Public License v3.0** ([LICENSE](LICENSE)):
+free to use, study and modify; if you run a modified version as a network service, you must
+publish your changes under the same license.
+
+Third-party components keep their own licenses:
+- Red-team skills in `src/soc/ai/redteam/skills/`: MIT, (c) SnailSploit / Kai Aizen ([LICENSE](src/soc/ai/redteam/skills/LICENSE))
+- Console fonts (B612, B612 Mono, Barlow Condensed, Share Tech Mono): SIL Open Font License (`src/soc/web/static/fonts/OFL-*.txt`)
+- IP geolocation data, downloaded by `make geoip` (not in this repo): [DB-IP](https://db-ip.com) Lite, CC BY 4.0, credited in the console where locations are shown
