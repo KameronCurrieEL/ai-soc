@@ -9,10 +9,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-
-from datetime import timedelta
 
 from soc.agent.incidents import WINDOW_S, Incident
 from soc.decision.correlate import parse_time
@@ -198,11 +196,13 @@ def save_alerts(conn: sqlite3.Connection, results: list) -> int:
     return len(rows)
 
 
+# The B608 suppressions below: bandit flags any f-string SQL. Only fixed SQL fragments and `?`
+# placeholders are formatted in; every user-supplied value is a bound parameter.
 def get_alerts(conn: sqlite3.Connection, ids: list[str]) -> list[sqlite3.Row]:
     if not ids:
         return []
     marks = ",".join("?" * len(ids))
-    return conn.execute(f"SELECT * FROM alerts WHERE id IN ({marks}) ORDER BY timestamp", ids).fetchall()
+    return conn.execute(f"SELECT * FROM alerts WHERE id IN ({marks}) ORDER BY timestamp", ids).fetchall()  # nosec B608
 
 
 def recent_alerts(conn: sqlite3.Connection, hours: int = 24) -> list[sqlite3.Row]:
@@ -225,7 +225,7 @@ def latest_alerts(conn: sqlite3.Connection, limit: int = 100, priority: str | No
         where.append("(description LIKE ? OR user LIKE ? OR src_ip LIKE ? OR agent_name LIKE ? OR rule_id LIKE ?)")
         params += [f"%{q.strip()}%"] * 5
     params.append(max(1, min(limit, 500)))
-    return conn.execute(f"SELECT * FROM alerts WHERE {' AND '.join(where)} "
+    return conn.execute(f"SELECT * FROM alerts WHERE {' AND '.join(where)} "  # nosec B608
                         f"ORDER BY timestamp DESC, rowid DESC LIMIT ?", params).fetchall()
 
 
@@ -367,8 +367,8 @@ def save_incidents(conn: sqlite3.Connection, incidents: list[Incident]) -> dict[
 def list_incidents(conn: sqlite3.Connection, status: str | None = "open") -> list[sqlite3.Row]:
     order = "CASE priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, last_seen DESC"
     if status:
-        return conn.execute(f"SELECT * FROM incidents WHERE status = ? ORDER BY {order}", (status,)).fetchall()
-    return conn.execute(f"SELECT * FROM incidents ORDER BY {order}").fetchall()
+        return conn.execute(f"SELECT * FROM incidents WHERE status = ? ORDER BY {order}", (status,)).fetchall()  # nosec B608
+    return conn.execute(f"SELECT * FROM incidents ORDER BY {order}").fetchall()  # nosec B608
 
 
 _ORDER = ("CASE priority WHEN 'critical' THEN 0 WHEN 'high' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END, "
@@ -388,7 +388,7 @@ def query_incidents(conn: sqlite3.Connection, status: str | None = "open", prior
     if q and q.strip():
         where.append("(title LIKE ? OR id LIKE ? OR key LIKE ?)")
         params += [f"%{q.strip()}%"] * 3
-    return conn.execute(f"SELECT * FROM incidents WHERE {' AND '.join(where)} ORDER BY {_ORDER}", params).fetchall()
+    return conn.execute(f"SELECT * FROM incidents WHERE {' AND '.join(where)} ORDER BY {_ORDER}", params).fetchall()  # nosec B608
 
 
 def assign_incident(conn: sqlite3.Connection, incident_id: str, assignee: str | None) -> bool:

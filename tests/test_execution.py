@@ -1,7 +1,7 @@
 import pytest
 
 from soc.response.actions import plan
-from soc.response.execution import (ExecutionPolicy, ExecutionRefused, register_backend, resolve_policy, run)
+from soc.response.execution import ExecutionPolicy, ExecutionRefused, register_backend, resolve_policy, run
 
 
 def fake_settings(d):

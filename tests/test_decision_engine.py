@@ -2,8 +2,8 @@ import json
 from pathlib import Path
 
 from soc.ai.evaluate import alert_from_dict
-from soc.decision.engine import burst_to_alert, decide, decide_batch, hardening_backlog, needs_ai
 from soc.decision.correlate import Burst
+from soc.decision.engine import burst_to_alert, decide, decide_batch, hardening_backlog, needs_ai
 from soc.parsing.schema import Alert
 
 CASES = {c["id"]: alert_from_dict(c["alert"])

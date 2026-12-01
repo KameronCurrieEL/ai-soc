@@ -8,8 +8,8 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import dataclass, field, replace
 
-from soc.agent.incidents import group_incidents
 from soc.agent.approval import run_autopilot
+from soc.agent.incidents import group_incidents
 from soc.agent.store import audit, get_setting, save_alerts, save_incidents
 from soc.decision.engine import decide_batch, hardening_backlog
 from soc.parsing.normalize import normalize

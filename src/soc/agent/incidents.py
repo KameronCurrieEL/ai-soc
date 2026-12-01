@@ -32,7 +32,7 @@ class Incident:
     @property
     def id(self) -> str:
         """Stable id: same key + same start -> same id on every pipeline run."""
-        digest = hashlib.sha1(f"{self.key}|{self.first_seen}".encode()).hexdigest()[:8]
+        digest = hashlib.sha1(f"{self.key}|{self.first_seen}".encode(), usedforsecurity=False).hexdigest()[:8]
         return f"INC-{digest}"
 
 

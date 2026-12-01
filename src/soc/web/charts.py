@@ -12,9 +12,10 @@ The 24h chart is a radar scope:
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from soc.agent.insights import PRIORITY_ORDER, Bucket, parse_any_time
 

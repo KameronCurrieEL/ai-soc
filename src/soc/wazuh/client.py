@@ -12,6 +12,8 @@ import ssl
 import urllib.request
 from dataclasses import dataclass
 
+from soc.checks import require_web_url
+
 TIMEOUT_S = 10
 
 
@@ -85,6 +87,6 @@ def request_json(
     if body is not None:
         data = json.dumps(body).encode()
         all_headers["Content-Type"] = "application/json"
-    req = urllib.request.Request(url, data=data, method=method, headers=all_headers)
-    with urllib.request.urlopen(req, timeout=TIMEOUT_S, context=ssl_context(tls)) as resp:
+    req = urllib.request.Request(require_web_url(url), data=data, method=method, headers=all_headers)
+    with urllib.request.urlopen(req, timeout=TIMEOUT_S, context=ssl_context(tls)) as resp:  # nosec B310
         return json.load(resp)

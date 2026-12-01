@@ -9,14 +9,16 @@ from __future__ import annotations
 import json
 import os
 import socket
-import subprocess
+import subprocess  # nosec B404
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
 MIN_PYTHON = (3, 10)
+WEB_SCHEMES = ("http", "https")
 TIMEOUT_S = 5
 
 
@@ -49,6 +51,18 @@ def load_env(path: Path = Path(".env")) -> dict[str, str]:
 
 
 # ---------- networking: find the Windows host from WSL ----------
+
+def require_web_url(url: str) -> str:
+    """Return `url` unchanged if it is http(s); raise ValueError otherwise.
+
+    urllib's urlopen also follows file:// and ftp://, so a bad .env value could make us
+    read local files. Every urlopen in the project calls this first (bandit B310).
+    """
+    scheme = urllib.parse.urlsplit(url).scheme.lower()
+    if scheme not in WEB_SCHEMES:
+        raise ValueError(f"refusing URL with scheme {scheme or '(none)'!r}: only http/https allowed")
+    return url
+
 
 def parse_default_gateway(route_table: str) -> str | None:
     """Return the default gateway IP from /proc/net/route content.
@@ -92,7 +106,8 @@ def check_python(version: tuple[int, int] = sys.version_info[:2]) -> CheckResult
 def check_docker() -> CheckResult:
     """Ask the Docker daemon (not just the CLI) for its version."""
     try:
-        proc = subprocess.run(
+        # Fixed argv, no shell; "docker" from PATH on purpose: we are checking the user's CLI.
+        proc = subprocess.run(  # nosec B603 B607
             ["docker", "info", "--format", "{{.ServerVersion}}"],
             capture_output=True, text=True, timeout=TIMEOUT_S * 2,
         )
@@ -114,7 +129,11 @@ def check_ollama(url: str | None, model: str) -> CheckResult:
     if not url:
         return CheckResult("ollama", False, "no OLLAMA_URL and could not detect Windows host IP")
     try:
-        with urllib.request.urlopen(f"{url}/api/tags", timeout=TIMEOUT_S) as resp:
+        require_web_url(url)
+    except ValueError as exc:
+        return CheckResult("ollama", False, str(exc))
+    try:
+        with urllib.request.urlopen(f"{url}/api/tags", timeout=TIMEOUT_S) as resp:  # nosec B310
             payload = json.load(resp)
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
         return CheckResult("ollama", False, f"{url} unreachable ({exc})")

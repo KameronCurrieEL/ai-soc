@@ -1,2 +1,6 @@
 -r requirements.txt
 pytest==8.3.3
+# CI checks (make ci): lint, security scan of our code, known-vulnerability scan of dependencies
+ruff==0.17.6
+bandit==1.9.4
+pip-audit==2.10.1

@@ -1,6 +1,6 @@
 from types import SimpleNamespace
 
-from soc.ai.assistant import (MAX_CONTEXT_CHARS, build_messages, clean, incident_context, overview_context)
+from soc.ai.assistant import MAX_CONTEXT_CHARS, build_messages, clean, incident_context, overview_context
 
 
 def inc(**kw):

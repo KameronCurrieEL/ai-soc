@@ -26,16 +26,27 @@ import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import (Flask, Response, abort, flash, g, jsonify, redirect, render_template, request, session,
-                   stream_with_context, url_for)
+from flask import (
+    Flask,
+    Response,
+    abort,
+    flash,
+    g,
+    jsonify,
+    redirect,
+    render_template,
+    request,
+    session,
+    stream_with_context,
+    url_for,
+)
 
 from soc.agent import approval, insights, store
 from soc.ai import assistant, responder
-from soc.web import auth
 from soc.enrich import geoip
-from soc.web import charts
 from soc.parsing.schema import ip_scope
 from soc.response.actions import InvalidTarget, plan
+from soc.web import auth, charts
 
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
 DEFAULT_PORT = 8765

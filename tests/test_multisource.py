@@ -1,9 +1,8 @@
 import json
+from datetime import datetime, timezone
 
-import pytest
-
-from soc.agent.pipeline import alerts_from_file, run_pipeline, RunStats
-from soc.agent.store import connect, latest_alerts, sensor_stats, sensors
+from soc.agent.pipeline import RunStats, alerts_from_file, run_pipeline
+from soc.agent.store import connect, latest_alerts, sensor_stats, sensors, wazuh_ts
 
 
 def test_alerts_from_file_tags_sensor(tmp_path):
@@ -16,6 +15,9 @@ def test_alerts_from_file_tags_sensor(tmp_path):
 
 def test_ingest_through_pipeline_is_queryable_by_sensor(tmp_path):
     raw = json.load(open("data/samples/win_60204_multiple_logon_failures.json"))
+    # Stamp it 'now': the pipeline prunes alerts older than the retention window, so a
+    # fixed sample date turns this into a time bomb that fails a week after it was written.
+    raw["timestamp"] = wazuh_ts(datetime.now(timezone.utc))
     f = tmp_path / "branch.json"; f.write_text(json.dumps([raw, raw]))
     conn = connect(tmp_path / "soc.db")
     run_pipeline(conn, alerts_from_file(str(f), "wazuh-branch2"), None, {}, RunStats())

@@ -12,6 +12,16 @@ check:
 test:
 	$(PY) -m pytest -q
 
+.PHONY: lint security ci
+lint:  ## code quality (ruff)
+	$(PY) -m ruff check src tests
+
+security:  ## our code (bandit) + known CVEs in dependencies (pip-audit)
+	$(PY) -m bandit -q -c pyproject.toml -r src
+	$(PY) -m pip_audit -r requirements.txt
+
+ci: lint security test  ## everything GitHub Actions runs on each push
+
 .PHONY: wazuh-check
 wazuh-check:
 	$(PY) -m soc.wazuh.auth && $(PY) -m soc.wazuh.indexer

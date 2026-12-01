@@ -21,7 +21,7 @@ import hmac
 import os
 import secrets
 
-from flask import g, redirect, request, session, url_for
+from flask import redirect, request, session, url_for
 
 ROLES = ("viewer", "analyst", "admin")
 RANK = {r: i for i, r in enumerate(ROLES)}

@@ -2,7 +2,7 @@ import pytest
 
 from soc.agent.approval import bulk_close
 from soc.agent.incidents import Incident
-from soc.agent.store import (assign_incident, connect, get_incident, get_proposals, query_incidents, save_incidents)
+from soc.agent.store import assign_incident, connect, get_incident, get_proposals, query_incidents, save_incidents
 from soc.decision.models import Proposal
 
 

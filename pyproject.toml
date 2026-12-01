@@ -6,3 +6,21 @@ requires-python = ">=3.10"
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# E/F: real errors (pyflakes), I: import order, B: likely bugs, UP: modern syntax. Security: bandit.
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+# E702: `a(); b()` pairs (e.g. where.append + params.append) are a deliberate compact style here.
+ignore = ["E702"]
+
+[tool.ruff.lint.flake8-bugbear]
+# frozen dataclass: one shared default instance is safe (B008)
+extend-immutable-calls = ["soc.wazuh.client.TlsConfig"]
+
+[tool.bandit]
+exclude_dirs = ["tests"]

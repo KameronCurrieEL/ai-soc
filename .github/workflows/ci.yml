@@ -1,0 +1,49 @@
+# CI: on every push and pull request, a fresh Ubuntu machine runs the same checks as `make ci`:
+#   ruff (code quality) -> bandit (security scan of our code) -> pip-audit (known CVEs in deps) -> pytest
+# No Wazuh, Ollama or .env needed: the tests use sanitized samples and fake LLMs.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: the workflow can read the code and nothing else (no pushing, no releases).
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]   # oldest supported (pyproject requires-python) + what the lab runs
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false   # don't leave a git token on disk for later steps
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Install
+        run: make venv
+
+      - name: Lint (ruff)
+        run: make lint
+
+      - name: Security (bandit + pip-audit)
+        run: make security
+
+      - name: Tests (pytest)
+        run: make test

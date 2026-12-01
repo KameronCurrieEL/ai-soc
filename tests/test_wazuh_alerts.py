@@ -4,7 +4,12 @@ from pathlib import Path
 import pytest
 
 from soc.wazuh.alerts import (
-    alerts_from_response, build_alerts_query, parse_window, save_raw, summarize_alert, total_hits,
+    alerts_from_response,
+    build_alerts_query,
+    parse_window,
+    save_raw,
+    summarize_alert,
+    total_hits,
 )
 
 SAMPLES = Path(__file__).parent.parent / "data" / "samples"

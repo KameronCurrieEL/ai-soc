@@ -1,4 +1,3 @@
-import importlib
 
 from soc.web.app import _extra_allowed_hosts, _secret_key, create_app
 

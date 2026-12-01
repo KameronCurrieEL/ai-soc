@@ -46,7 +46,7 @@ def test_autopilot_ignores_ai_suggested_and_non_critical(db):
 
 def test_autopilot_skips_unsafe_target_and_audits_refusal(db):
     # a (hypothetical) rule-critical block on a loopback IP: validation refuses it, nothing runs
-    inc_id = crit_incident(db, [Proposal("block_ip", "127.0.0.1", "critical", "success_after_brute_force", "bad")])
+    crit_incident(db, [Proposal("block_ip", "127.0.0.1", "critical", "success_after_brute_force", "bad")])
     # guards would normally stop this at creation; force it in to prove the autopilot safety net
     db.execute("UPDATE proposals SET priority='critical', source='rule'")
     db.commit()

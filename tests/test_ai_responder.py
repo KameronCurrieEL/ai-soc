@@ -1,8 +1,6 @@
 import json
 
-import pytest
-
-from soc.ai.responder import (actions_to_proposals, build_prompt, parse, select_skills, validate, Assessment)
+from soc.ai.responder import Assessment, actions_to_proposals, build_prompt, parse, select_skills
 
 
 def good(**kw):

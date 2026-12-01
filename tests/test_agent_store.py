@@ -3,7 +3,7 @@ import sqlite3
 import pytest
 
 from soc.agent.incidents import Incident
-from soc.agent.store import (audit, audit_entries, connect, get_proposals, list_incidents, save_incidents)
+from soc.agent.store import audit, audit_entries, connect, get_proposals, list_incidents, save_incidents
 from soc.decision.models import Proposal
 
 

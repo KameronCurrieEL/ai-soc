@@ -2,7 +2,7 @@ import math
 from datetime import datetime, timezone
 
 from soc.agent.insights import Bucket
-from soc.web.charts import RING, R, SIZE, hour_tooltip, radar_24h
+from soc.web.charts import RING, SIZE, R, hour_tooltip, radar_24h
 
 NOW = datetime(2026, 11, 17, 23, 30, tzinfo=timezone.utc)
 

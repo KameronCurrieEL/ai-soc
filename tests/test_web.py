@@ -279,6 +279,7 @@ def test_entity_page_rejects_bad_input_and_escapes_value(env):
 def test_overview_shows_radar_without_inline_styles(env):
     client, db, _ = env
     from datetime import datetime, timedelta, timezone
+
     from soc.agent.store import wazuh_ts
     _store_alert(db, "c1", "::1", "loopback", "u", ts=wazuh_ts(datetime.now(timezone.utc) - timedelta(minutes=5)))
     page = client.get("/").get_data(as_text=True)
@@ -432,6 +433,7 @@ def test_autopilot_toggle_persists_and_is_audited(env):
 def test_overview_dashboard_renders_kpis_and_severity(env):
     client, db, inc_id = env
     from datetime import datetime, timedelta, timezone
+
     from soc.agent.store import wazuh_ts
     _store_alert(db, "o1", "8.8.8.8", "public", "admin", ts=wazuh_ts(datetime.now(timezone.utc) - timedelta(minutes=5)))
     page = client.get("/").get_data(as_text=True)
@@ -463,6 +465,7 @@ def test_queue_moved_to_its_own_route(env):
 def test_alert_feed_page_and_json_api(env):
     client, db, _ = env
     from datetime import datetime, timedelta, timezone
+
     from soc.agent.store import wazuh_ts
     now = datetime.now(timezone.utc)
     _store_alert(db, "f1", "8.8.8.8", "public", "admin", ts=wazuh_ts(now - timedelta(minutes=2)))
@@ -500,6 +503,7 @@ def test_feed_api_escapes_in_page_not_in_json(env):
 def test_feed_filters_by_sensor_and_overview_lists_sources(env):
     client, db, _ = env
     from datetime import datetime, timedelta, timezone
+
     from soc.agent.store import wazuh_ts
     now = datetime.now(timezone.utc)
     _store_alert(db, "s1", "8.8.8.8", "public", "a", ts=wazuh_ts(now - timedelta(minutes=3)), sensor="wazuh-lab")
@@ -577,7 +581,8 @@ def test_assign_to_me_and_filter(env):
     client, db, inc_id = env
     t = token(client, f"/incident/{inc_id}")
     client.post(f"/incident/{inc_id}/assign", data={"to": "me", "csrf_token": t})
-    from soc.agent.store import connect as _c, get_incident
+    from soc.agent.store import connect as _c
+    from soc.agent.store import get_incident
     assert get_incident(_c(db), inc_id)["assignee"] == "kameron"
     assert inc_id in client.get("/queue?assignee=me").get_data(as_text=True)
     client.post(f"/incident/{inc_id}/assign", data={"to": "", "csrf_token": t})
@@ -591,7 +596,8 @@ def test_bulk_close_from_queue(env):
                     data={"ids": [inc_id], "verdict": "benign", "note": "batch lab noise", "csrf_token": t},
                     follow_redirects=True)
     assert "Closed 1 incident" in r.get_data(as_text=True)
-    from soc.agent.store import connect as _c, get_incident
+    from soc.agent.store import connect as _c
+    from soc.agent.store import get_incident
     assert get_incident(_c(db), inc_id)["status"] == "closed"
 
 

@@ -9,10 +9,11 @@ from __future__ import annotations
 import json
 import time
 import urllib.request
+from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Iterator, Protocol
+from typing import Protocol
 
-from soc.checks import resolve_ollama_url
+from soc.checks import require_web_url, resolve_ollama_url
 
 
 class LLM(Protocol):
@@ -52,13 +53,13 @@ class OllamaLLM:
 
     def complete(self, system: str, user: str, schema: dict | None = None) -> str:
         req = urllib.request.Request(
-            f"{self.url}/api/chat",
+            f"{require_web_url(self.url)}/api/chat",
             data=json.dumps(self.build_request(system, user, schema)).encode(),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
         start = time.monotonic()
-        with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+        with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:  # nosec B310
             payload = json.load(resp)
         self.last_duration_s = time.monotonic() - start
         self.last_stop_reason = payload.get("done_reason", "")
@@ -75,10 +76,10 @@ class OllamaLLM:
                 "options": {"temperature": self.temperature, "num_predict": self.max_tokens, "num_ctx": num_ctx}}
         if fmt is not None:
             body["format"] = fmt
-        req = urllib.request.Request(f"{self.url}/api/chat", data=json.dumps(body).encode(),
+        req = urllib.request.Request(f"{require_web_url(self.url)}/api/chat", data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"}, method="POST")
         start = time.monotonic()
-        with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:
+        with urllib.request.urlopen(req, timeout=self.timeout_s) as resp:  # nosec B310
             for line in resp:
                 if not line.strip():
                     continue

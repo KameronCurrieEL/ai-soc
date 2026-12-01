@@ -1,11 +1,11 @@
 """C2: database-per-tenant isolation. A user in tenant X cannot see tenant Y's data."""
-import re
+
+from tests.test_web import make_client
 
 from soc.agent.incidents import Incident
 from soc.agent.store import connect, connect_tenant, create_user, save_incidents, tenant_db_path
 from soc.decision.models import Proposal
 from soc.web.auth import hash_password
-from tests.test_web import make_client
 
 
 def _incident(base, tenant, title):
