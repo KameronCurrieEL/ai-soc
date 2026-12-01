@@ -206,3 +206,19 @@ still a plain link or CSRF-protected form, animations stop under `prefers-reduce
 
 **Consequences.** Light theme dropped (could return as a "day mode"). Python package stays `soc`;
 README/screenshots to be renamed and retaken.
+
+## D11 (2026-12-01): AGPL-3.0 license, and CI as the gate for every change
+
+**Context.** The owner wants VARDR usable (and eventually downloadable) by others, possibly as an
+open-core product later. Without a license file nobody may legally use the code. Separately, a test had
+silently started failing on main (a 7-day retention window pruned a fixed-date sample: a "time bomb").
+
+**Decision.** License: **AGPL-3.0-only**. Anyone may use, study and modify VARDR; anyone who runs a
+modified version as a network service must publish their changes. As sole copyright holder the owner can
+still offer commercial licenses. Rejected: MIT/Apache-2.0 (a competitor could ship a closed SaaS on it,
+and permissive releases can never be taken back). CI: GitHub Actions runs `make ci` (ruff, bandit,
+pip-audit, pytest) on Python 3.10 + 3.12 for every push, with a read-only token.
+
+**Consequences.** Vendored MIT skills and OFL fonts keep their licenses (listed in README). Outside
+contributions would need a contributor agreement before any dual licensing. Bandit findings are either
+fixed (non-http URL schemes now refused before any urlopen) or suppressed inline with a stated reason.
