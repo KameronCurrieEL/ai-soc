@@ -371,3 +371,29 @@ Add your own version under "My answer" each time you practise.
 "So answers can be verified. Each evidence item has a kind, an ID, one line of cleaned text and a URL. When the model cites [E3], my code can check that E3 was actually returned, and the console can turn it into a link. Citing something that was never returned is a hallucination we can detect and flag, instead of trusting the model's word."
 
 **My answer:**
+
+## Step: VARDR brain, agent loop (2026-12-01)
+
+### 1. Walk me through how your assistant answers a question.
+**Model answer:**
+"It's a small agent loop in plain Python. Each round the local model sees the question plus the evidence so far and returns JSON: call a tool, or answer. My code validates and runs the call (read-only), numbers new evidence E1, E2 and loops, at most three calls. Then the model writes the answer as JSON sentences, each listing the evidence it comes from. In real runs it chained lookups by itself, e.g. found the incidents for an IP, then pulled one incident's details."
+
+**My answer:**
+
+### 2. How do you stop the model from inventing sources?
+**Model answer:**
+"At the grammar level. Ollama constrains output to a JSON Schema, and the 'cite' field is an enum of only the evidence labels that actually exist, so the model can't physically write a citation to something that wasn't returned. My code re-checks citations anyway, in case another backend ignores schemas. Even 'I searched and found nothing' is citable evidence, so 'it was quiet this week' is grounded too."
+
+**My answer:**
+
+### 3. Your prompt said 'only add filters the question asks for' and the model ignored it. What did you do?
+**Model answer:**
+"Moved the rule from the prompt into code. A 3B model treats prompt rules as suggestions: it kept adding priority=critical or status=open, which hid the very incidents being asked about. Now the code drops any narrowing filter the question doesn't mention. Dropping a filter only ever widens a search, so the guard can't hide data. General lesson: prompt for style, enforce with code or grammar."
+
+**My answer:**
+
+### 4. What can't citations protect you from?
+**Model answer:**
+"Bad reasoning. In one run every source was correct, but the model concluded an incident was a real attack while citing the analyst's false_positive verdict. Citations prove where a fact came from, not that the conclusion follows. So the UI puts each sentence's evidence beside it for the human, and I'm building an eval set to measure reasoning and compare models with numbers."
+
+**My answer:**

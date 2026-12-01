@@ -12,6 +12,10 @@ check:
 test:
 	$(PY) -m pytest -q
 
+.PHONY: ask
+ask:  ## ask VARDR, e.g. make ask Q="what happened this week?"
+	$(PY) -m soc.brain "$(Q)"
+
 .PHONY: lint security ci
 lint:  ## code quality (ruff)
 	$(PY) -m ruff check src tests

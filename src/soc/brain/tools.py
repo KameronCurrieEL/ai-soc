@@ -88,7 +88,8 @@ class ToolSpec:
 
 
 def _hours(default: int) -> Param:
-    return Param("int", f"look back this many hours (1-{MAX_HOURS})", default=default, min=1, max=MAX_HOURS)
+    return Param("int", f"look back this many HOURS (1-{MAX_HOURS}; a day = 24, a week = 168)",
+                 default=default, min=1, max=MAX_HOURS)
 
 
 # ---------- argument validation ----------
@@ -142,6 +143,17 @@ def run_tool(conn: sqlite3.Connection, name: str, args: object) -> ToolResult:
 
 
 # ---------- evidence builders ----------
+
+def lookup_evidence(result: ToolResult) -> Evidence:
+    """The lookup itself as citable evidence: 'looked, found 0' is a fact a SOC answer must be able to cite."""
+    args = ", ".join(f"{k}={clean(v, 60)}" for k, v in result.args.items())
+    a = result.args
+    url = {"overview": "/", "find_incidents": "/queue",
+           "search_alerts": "/alerts?" + urlencode({"q": a.get("query", "")}) if a.get("query") else "/alerts",
+           "incident_detail": f"/incident/{a.get('incident_id', '')}",
+           "entity_lookup": _entity_url(a.get("type", ""), a.get("value", ""))}.get(result.tool, "/")
+    return Evidence("lookup", f"{result.tool}({args})", f"{result.tool}({args}): {clean(result.note, 200)}", url)
+
 
 def _cutoff(hours: int) -> datetime:
     return datetime.now(timezone.utc) - timedelta(hours=hours)

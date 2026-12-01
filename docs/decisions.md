@@ -222,3 +222,23 @@ pip-audit, pytest) on Python 3.10 + 3.12 for every push, with a read-only token.
 **Consequences.** Vendored MIT skills and OFL fonts keep their licenses (listed in README). Outside
 contributions would need a contributor agreement before any dual licensing. Bandit findings are either
 fixed (non-http URL schemes now refused before any urlopen) or suppressed inline with a stated reason.
+
+## D12 (2026-12-01): VARDR brain: a plain-Python agent loop with grammar-enforced grounding
+
+**Context.** The owner wants VARDR to work like a JARVIS: ask anything, get answers grounded in the
+SOC's own data. The existing assistant only sees one pasted incident. A local 3B model on CPU is the
+constraint, and in Phase 5 prompt rules alone didn't hold.
+
+**Decision.** `src/soc/brain/`: read-only tools (D12a) + a ReAct-style loop in plain Python (still D2, no
+framework). Per round the model returns schema-constrained JSON: one exact `anyOf` branch per tool, so
+unknown tools/arguments can't even be generated; round 1 has no "answer" branch (look before you speak).
+Code, not the prompt, enforces what the model kept ignoring: unrequested narrowing filters
+(priority/hours/status) are dropped (only ever widens a search), identical calls end the loop, max 3
+calls, failed steps cost a round. The answer is JSON sentences whose `cite` enum lists only existing
+evidence labels, so citing nonexistent evidence is impossible by grammar; citations are re-checked in
+code anyway. "Looked and found nothing" is itself citable evidence. The CLI opens SQLite read-only.
+
+**Consequences.** Real runs: correct tool chains (find -> detail), every sentence cited, 17-66 s on CPU.
+Known limit: citations prove sources, not reasoning (once concluded "real attack" while citing a
+false_positive verdict). Mitigation: the console shows each sentence's evidence beside it; next step is
+a brain eval set to measure reasoning and compare models.
