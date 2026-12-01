@@ -2,6 +2,7 @@
 # Create the Phase 9 honeypot VM in VirtualBox (run from WSL; drives VBoxManage.exe on Windows).
 #
 # What it builds: "vardr-honeypot", Rocky Linux 9, 2 GB RAM, 2 vCPU, 20 GB dynamic disk,
+# Pointer = USB tablet (absolute position: the mouse moves in/out freely; PS/2 needs capture).
 # NIC 1 BRIDGED to the active Wi-Fi adapter (the VM becomes its own device on the LAN, so the
 # ESP32 can reach it; NAT would hide it behind the laptop).
 #
@@ -40,7 +41,8 @@ DISK="$VM_DIR/$VM_NAME/$VM_NAME.vdi"
 "$VBOX" modifyvm "$VM_NAME" \
   --memory 2048 --cpus 2 \
   --nic1 bridged --bridgeadapter1 "$NIC" \
-  --graphicscontroller vmsvga --audio-enabled off --usb-ohci off \
+  --graphicscontroller vmsvga --audio-enabled off \
+  --usb-ohci on --mouse usbtablet \
   --boot1 dvd --boot2 disk --boot3 none --boot4 none
 "$VBOX" createmedium disk --filename "$(win "$DISK")" --size 20480 --variant Standard
 "$VBOX" storagectl "$VM_NAME" --name SATA --add sata --controller IntelAhci --portcount 2
