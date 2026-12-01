@@ -351,3 +351,23 @@ Add your own version under "My answer" each time you practise.
 "I want VARDR to stay open. Under MIT, a company could take it, host it as a closed paid service and give nothing back. AGPL closes that 'SaaS loophole': if you run a modified version for users over a network, you must share your changes. As the sole author I can still offer commercial licenses later. And licenses only move one way: I can always relax to MIT later, but code released under MIT can never be taken back."
 
 **My answer:**
+
+## Step: VARDR brain, tools (2026-12-01)
+
+### 1. How does your AI assistant answer questions about data it was never trained on?
+**Model answer:**
+"Tool use. I wrote five read-only lookup functions over the SOC database: overview, find incidents, incident detail, entity lookup, alert search. The model chooses a tool and its arguments, my Python code runs it, and the results come back as evidence items, each with a stable ID and a link to the console page. The model answers from that evidence and must cite it. The model never touches the database itself."
+
+**My answer:**
+
+### 2. The model chooses the tool arguments. Why is that a security boundary?
+**Model answer:**
+"Because the model's output is influenced by attacker-controlled log text, so I treat its tool calls exactly like user input. Every call is validated before anything runs: the tool must exist, no unknown arguments, correct types, numbers within ranges, enums checked, and incident IDs must match a strict pattern, so an injected `INC-1';--` is refused before it reaches SQL. The SQL itself is parameterized as a second layer. The tools are read-only, and a test proves no tool ever writes to the database."
+
+**My answer:**
+
+### 3. Why do the tools return 'evidence' and not just text?
+**Model answer:**
+"So answers can be verified. Each evidence item has a kind, an ID, one line of cleaned text and a URL. When the model cites [E3], my code can check that E3 was actually returned, and the console can turn it into a link. Citing something that was never returned is a hallucination we can detect and flag, instead of trusting the model's word."
+
+**My answer:**

@@ -211,8 +211,9 @@ def recent_alerts(conn: sqlite3.Connection, hours: int = 24) -> list[sqlite3.Row
 
 
 def latest_alerts(conn: sqlite3.Connection, limit: int = 100, priority: str | None = None,
-                  sensor: str | None = None, q: str | None = None) -> list[sqlite3.Row]:
-    """Newest alerts first, for the live feed. Optional filters: priority, sensor (source), free text.
+                  sensor: str | None = None, q: str | None = None, since: str | None = None) -> list[sqlite3.Row]:
+    """Newest alerts first, for the live feed. Optional filters: priority, sensor (source), free text,
+    and `since` (Wazuh-format timestamp, inclusive).
 
     Parameterized LIKE: `q` is only ever a bound value, never concatenated into SQL (injection-safe).
     """
@@ -221,9 +222,12 @@ def latest_alerts(conn: sqlite3.Connection, limit: int = 100, priority: str | No
         where.append("priority = ?"); params.append(priority)
     if sensor:
         where.append("sensor = ?"); params.append(sensor)
+    if since:
+        where.append("timestamp >= ?"); params.append(since)
     if q and q.strip():
-        where.append("(description LIKE ? OR user LIKE ? OR src_ip LIKE ? OR agent_name LIKE ? OR rule_id LIKE ?)")
-        params += [f"%{q.strip()}%"] * 5
+        where.append("(id = ? OR description LIKE ? OR user LIKE ? OR src_ip LIKE ? OR agent_name LIKE ? "
+                     "OR rule_id LIKE ?)")
+        params += [q.strip()] + [f"%{q.strip()}%"] * 5
     params.append(max(1, min(limit, 500)))
     return conn.execute(f"SELECT * FROM alerts WHERE {' AND '.join(where)} "  # nosec B608
                         f"ORDER BY timestamp DESC, rowid DESC LIMIT ?", params).fetchall()
