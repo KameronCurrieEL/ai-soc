@@ -319,3 +319,35 @@ Add your own version under "My answer" each time you practise.
 "Because the chat has no power, only words. The assistant gets a read-only text snapshot of the incident, built by the same code that renders the page, so it sees exactly what I see. It has no tools: no route it touches can change an incident, a proposal or the audit log, and a test proves that. Log-derived text reaches it inside a fenced, untrusted-data block, with control characters stripped and lengths capped. The system prompt tells it to flag instruction-like text instead of obeying it. I know from my own eval that this alone isn't enough, which is exactly why the model can't act. Its answers are displayed as plain text, never as HTML. And the one script I added is served from the console itself, so the strict CSP didn't change."
 
 **My answer:**
+
+## Step: CI + license (2026-12-01)
+
+### 1. What does your CI pipeline check, and why those four things?
+**Model answer:**
+"Every push runs four checks on a fresh GitHub machine, on Python 3.10 and 3.12. Ruff for code quality, so unused imports and likely bugs don't pile up. Bandit, a static security scanner for Python: it flags things like shell=True, weak hashes or SQL built from strings. pip-audit checks my dependencies against a database of known CVEs, because most real breaches come through libraries, not your own code. And pytest, 325 tests. It's the same `make ci` command I run locally, so 'works on my machine' and 'works in CI' mean the same thing."
+
+**My answer:**
+
+### 2. Tell me about a bug CI would have caught.
+**Model answer:**
+"A time-bomb test. A test fed a sample alert with a fixed date, 17 November, into the pipeline, but the pipeline keeps alerts for only 7 days. A week later it correctly pruned the alert and the test failed, while the code was fine. Nobody noticed because I only ran tests when I changed something nearby. The fix was to stamp the sample with the current time. The lesson: tests must not depend on the calendar, and a scheduled CI run catches this kind of drift."
+
+**My answer:**
+
+### 3. Bandit reported 13 findings. How did you handle them?
+**Model answer:**
+"I triaged each one instead of silencing them all. One was a real hardening gap: urllib's urlopen also follows file:// URLs, so a bad OLLAMA_URL in .env could make the app read local files. I added a check that refuses anything but http/https before every request, with tests. The SHA1 finding was used only to build an incident ID, so I marked it usedforsecurity=False. The SQL warnings were false positives: only fixed fragments and ? placeholders are formatted in, and values are always bound. Those got an inline suppression with the reason written next to it, so a reviewer can check my reasoning."
+
+**My answer:**
+
+### 4. How did you secure the CI workflow itself?
+**Model answer:**
+"The workflow token is read-only (permissions: contents: read), so a compromised step can't push code or create releases. Checkout doesn't persist git credentials on disk. Dependencies are pinned to exact versions, and there's a timeout. CI systems are a supply-chain target, so least privilege applies there too."
+
+**My answer:**
+
+### 5. Why AGPL instead of MIT?
+**Model answer:**
+"I want VARDR to stay open. Under MIT, a company could take it, host it as a closed paid service and give nothing back. AGPL closes that 'SaaS loophole': if you run a modified version for users over a network, you must share your changes. As the sole author I can still offer commercial licenses later. And licenses only move one way: I can always relax to MIT later, but code released under MIT can never be taken back."
+
+**My answer:**
